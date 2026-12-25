@@ -32,9 +32,9 @@ class OverlayCropView(c: Context, private val init: PlatformRoi, private val onO
         c.drawCircle(r.left, r.top, 7f * d, dot); c.drawCircle(r.right, r.top, 7f * d, dot)
         c.drawCircle(r.left, r.bottom, 7f * d, dot); c.drawCircle(r.right, r.bottom, 7f * d, dot)
         bg.color = Color.parseColor("#EF4444"); c.drawRoundRect(btnNo, 12f * d, 12f * d, bg)
-        c.drawText("\u0625\u0644\u063a\u0627\u0621", btnNo.centerX(), btnNo.centerY() + 5f * d, txt)
+        c.drawText("إلغاء", btnNo.centerX(), btnNo.centerY() + 5f * d, txt)
         bg.color = Color.parseColor("#22C55E"); c.drawRoundRect(btnOk, 12f * d, 12f * d, bg)
-        c.drawText("\u062d\u0641\u0638", btnOk.centerX(), btnOk.centerY() + 5f * d, txt)
+        c.drawText("حفظ", btnOk.centerX(), btnOk.centerY() + 5f * d, txt)
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val w = width.toFloat(); val h = height.toFloat()
@@ -44,8 +44,10 @@ class OverlayCropView(c: Context, private val init: PlatformRoi, private val onO
                 if (pBtn != 0) return true
                 val nr = hr * 1.5f
                 mode = when {
-                    near(e.x, e.y, r.left, r.top, nr) -> 2; near(e.x, e.y, r.right, r.top, nr) -> 3
-                    near(e.x, e.y, r.left, r.bottom, nr) -> 4; near(e.x, e.y, r.right, r.bottom, nr) -> 5
+                    kotlin.math.abs(e.x - r.left) <= nr && kotlin.math.abs(e.y - r.top) <= nr -> 2
+                    kotlin.math.abs(e.x - r.right) <= nr && kotlin.math.abs(e.y - r.top) <= nr -> 3
+                    kotlin.math.abs(e.x - r.left) <= nr && kotlin.math.abs(e.y - r.bottom) <= nr -> 4
+                    kotlin.math.abs(e.x - r.right) <= nr && kotlin.math.abs(e.y - r.bottom) <= nr -> 5
                     r.contains(e.x, e.y) -> 1; else -> 0
                 }
                 if (mode == 1) { ox = e.x - r.left; oy = e.y - r.top }
@@ -73,5 +75,4 @@ class OverlayCropView(c: Context, private val init: PlatformRoi, private val onO
         }
         return super.onTouchEvent(e)
     }
-    private fun near(x: Float, y: Float, tx: Float, ty: Float, rad: Float) = kotlin.math.abs(x - tx) <= rad && kotlin.math.abs(y - ty) <= rad
 }
