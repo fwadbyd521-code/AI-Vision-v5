@@ -75,7 +75,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             return START_NOT_STICKY
         }
         if (hudView == null && bubbleView == null) {
-            showHud()
+            // showHud()
+            showBubble()
         }
         return START_STICKY
     }
@@ -130,7 +131,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         val baseFlags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         val flags = if (locked) {
-            baseFlags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            baseFlags
         } else {
             baseFlags
         }
@@ -224,7 +225,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         }
         bubble.setOnClickListener {
             isMinimized = false
-            // showHud()
+            showHud()
         }
 
         windowManager.addView(bubble, params)
@@ -237,7 +238,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         val params = hudParams ?: return
         val baseFlags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-        params.flags = if (locked) baseFlags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE else baseFlags
+        params.flags = if (locked) baseFlags else baseFlags
         runCatching { windowManager.updateViewLayout(view, params) }
     }
 
