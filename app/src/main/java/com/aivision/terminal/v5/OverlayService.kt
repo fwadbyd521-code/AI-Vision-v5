@@ -142,7 +142,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun showHud() {
-        removeBubble()
+        // removeBubble()
         if (hudView != null) return
 
         val view = LayoutInflater.from(this).inflate(R.layout.overlay_hud, null)
@@ -167,7 +167,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
         tvScore.setOnLongClickListener {
             isMinimized = true
-            showBubble()
+            // showBubble()
             true
         }
 
@@ -198,7 +198,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun showBubble() {
-        removeHud()
+        // removeHud()
         if (bubbleView != null) return
 
         val sizePx = (54 * resources.displayMetrics.density).toInt()
@@ -224,7 +224,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         }
         bubble.setOnClickListener {
             isMinimized = false
-            showHud()
+            // showHud()
         }
 
         windowManager.addView(bubble, params)
