@@ -256,19 +256,26 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             slopePct = 0.0
         )
 
-        val colorHex = when (result.action) {
+        val label = result.labelAr
+        val normalizedAction = when {
+            label.contains("شراء", ignoreCase = true) || label.contains("BUY", ignoreCase = true) -> "BUY"
+            label.contains("بيع", ignoreCase = true) || label.contains("SELL", ignoreCase = true) -> "SELL"
+            else -> "WAIT"
+        }
+
+        val colorHex = when (normalizedAction) {
             "BUY" -> "#16A34A"
             "SELL" -> "#DC2626"
             else -> "#475569"
         }
 
         renderSignalState(
-            signalText = result.labelAr,
-            scoreText = "الثقة: ${result.confidence}% · المدة: ${result.durationHint}",
+            signalText = label,
+            scoreText = "الثقة: ${result.confidence}% · الحالة: $normalizedAction",
             detailsText = "الدخول: ${result.entryRef ?: "--"} | الهدف: ${result.targetRef ?: "--"} | الوقف: ${result.stopRef ?: "--"}",
-            warnText = result.warning ?: result.reason,
+            warnText = result.reason,
             colorHex = colorHex,
-            speakKey = if (result.action == "WAIT") "" else "${result.action}:${result.durationHint}"
+            speakKey = if (normalizedAction == "WAIT") "" else normalizedAction
         )
     }
 
