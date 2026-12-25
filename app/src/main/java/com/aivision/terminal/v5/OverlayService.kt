@@ -246,17 +246,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun runScanCycle() {
-        val result = SignalEngine.evaluate(
-            candles = emptyList(),
-            buyPct = 50,
-            sellPct = 50,
-            pricePositionPct = 50,
-            patternName = "غير محدد",
-            trendDirection = "RANGE",
-            slopePct = 0.0
-        )
-
-        val label = result.labelAr
+        val result = SignalEngine.evaluate(AnalysisResult.empty("WAIT"))
+        val label = result.textArabic()
         val normalizedAction = when {
             label.contains("شراء", ignoreCase = true) || label.contains("BUY", ignoreCase = true) -> "BUY"
             label.contains("بيع", ignoreCase = true) || label.contains("SELL", ignoreCase = true) -> "SELL"
@@ -271,7 +262,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
         renderSignalState(
             signalText = label,
-            scoreText = "الثقة: ${result.confidence}% · الحالة: $normalizedAction",
+            scoreText = "الثقة: ${result.score}% · الحالة: $normalizedAction",
             detailsText = "E: -- | T: -- | S: --",
             warnText = result.reason.orEmpty(),
             colorHex = colorHex,
