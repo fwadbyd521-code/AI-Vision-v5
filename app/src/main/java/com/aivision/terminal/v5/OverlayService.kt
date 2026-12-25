@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.provider.Settings
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -67,9 +68,11 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        startForegroundServiceNotification()
-        tts = TextToSpeech(this, this)
-        showHud()
+        runCatching { startForegroundServiceNotification() }
+        runCatching { tts = TextToSpeech(this, this) }
+        if (Settings.canDrawOverlays(this)) {
+            runCatching { showBubble() }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
