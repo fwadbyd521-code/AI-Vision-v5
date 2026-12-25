@@ -272,8 +272,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         renderSignalState(
             signalText = label,
             scoreText = "الثقة: ${result.confidence}% · الحالة: $normalizedAction",
-            detailsText = "الدخول: ${result.entryRef ?: "--"} | الهدف: ${result.targetRef ?: "--"} | الوقف: ${result.stopRef ?: "--"}",
-            warnText = result.reason,
+            detailsText = "E: -- | T: -- | S: --",
+            warnText = result.reason.orEmpty(),
             colorHex = colorHex,
             speakKey = if (normalizedAction == "WAIT") "" else normalizedAction
         )
