@@ -1,35 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0F17"
-    android:padding="16dp">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="AI Vision Terminal v5.1"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:layout_marginBottom="16dp" />
-        <Button
-            android:id="@+id/btnPickImage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="اختيار صورة شارت للتحليل" />
-        <TextView
-            android:id="@+id/tvResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="لم يتم اختيار صورة بعد"
-            android:textColor="#E2E8F0"
-            android:textSize="15sp"
-            android:lineSpacingExtra="6dp" />
-    </LinearLayout>
-</ScrollView>
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="#0B0F17">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="AI Vision Terminal v5.2" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:gravity="center" android:layout_marginBottom="8dp"/>
+    <TextView android:id="@+id/tvPlatform" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="المنصة: —" android:textColor="#93C5FD" android:textSize="15sp" android:layout_marginBottom="6dp"/>
+    <Button android:id="@+id/btnSwitchPlatform" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="تبديل المنصة"/>
+    <Button android:id="@+id/btnCalibrate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="معايرة المنطقة فوق التطبيقات"/>
+    <Button android:id="@+id/btnPickImage" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="اختيار صورة شارت للتحليل"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/tvResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="لم يتم اختيار صورة بعد" android:textColor="#E2E8F0" android:textSize="15sp" android:lineSpacingExtra="5dp"/>
+    </ScrollView>
+</LinearLayout>
