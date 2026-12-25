@@ -28,6 +28,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
     companion object {
         const val ACTION_STOP = "com.aivision.terminal.v5.ACTION_STOP"
+        const val ACTION_HIDE_HUD = "com.aivision.terminal.v5.ACTION_HIDE_HUD"
+        const val ACTION_SHOW_BUBBLE = "com.aivision.terminal.v5.ACTION_SHOW_BUBBLE"
         private const val CHANNEL_ID = "ai_vision_overlay_v5"
         private const val NOTIF_ID = 502
         private const val AUTO_SCAN_MS = 2500L
@@ -74,6 +76,16 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             stopSelf()
             return START_NOT_STICKY
         }
+            if (intent?.action == ACTION_HIDE_HUD) {
+                removeHud()
+                showBubble()
+                return START_STICKY
+            }
+            if (intent?.action == ACTION_SHOW_BUBBLE) {
+                removeHud()
+                showBubble()
+                return START_STICKY
+            }
         if (hudView == null && bubbleView == null) {
             // showHud()
             showBubble()

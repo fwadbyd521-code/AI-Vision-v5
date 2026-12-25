@@ -66,12 +66,14 @@ class MainActivity : AppCompatActivity() {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START }
+        runCatching { startService(android.content.Intent(this, com.aivision.terminal.v5.OverlayService::class.java).apply { action = com.aivision.terminal.v5.OverlayService.ACTION_HIDE_HUD }) }
         runCatching { wm.addView(v, lp); cropView = v }
     }
     private fun removeCrop() {
         val v = cropView ?: return
         runCatching { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(v) }
         cropView = null
+        runCatching { startService(android.content.Intent(this, com.aivision.terminal.v5.OverlayService::class.java).apply { action = com.aivision.terminal.v5.OverlayService.ACTION_SHOW_BUBBLE }) }
     }
     override fun onDestroy() { removeCrop(); super.onDestroy() }
     private fun analyzeUri(uri: Uri) {
