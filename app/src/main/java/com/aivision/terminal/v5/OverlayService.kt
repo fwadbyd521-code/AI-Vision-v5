@@ -203,9 +203,9 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
         renderSignalState(
             signalText = "WAIT",
-            scoreText = "الثقة: -- | المنصة: نشطة",
-            detailsText = "الشموع: 0 | في انتظار المسح",
-            warnText = "ضغطة مطولة على الثقة = فقاعة",
+                    scoreText = "الثقة: 30% · الحالة: WAIT",
+                    detailsText = "E: -- | T: -- | S: --",
+                    warnText = "انتظار · WAIT",
             colorHex = "#475569",
             speakKey = ""
         )
@@ -280,7 +280,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         renderSignalState(
             signalText = label,
             scoreText = "الثقة: ${result.score}% · الحالة: $normalizedAction",
-            detailsText = "E: -- | T: -- | S: --",
+                    detailsText = "E: -- | T: -- | S: --",
             warnText = result.reason.orEmpty(),
             colorHex = colorHex,
             speakKey = if (normalizedAction == "WAIT") "" else normalizedAction
