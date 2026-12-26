@@ -279,7 +279,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
         renderSignalState(
             signalText = label,
-            scoreText = "الثقة: ${result.score}% · الحالة: $normalizedAction",
+                    scoreText = "الثقة: ${result.score}% · الحالة: $normalizedAction",
                     detailsText = "E: -- | T: -- | S: --",
             warnText = result.reason.orEmpty(),
             colorHex = colorHex,
