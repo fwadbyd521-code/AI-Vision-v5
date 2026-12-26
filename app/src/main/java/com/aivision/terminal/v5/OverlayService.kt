@@ -266,8 +266,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         val result = SignalEngine.evaluate(AnalysisResult.empty("WAIT"))
         val label = result.textArabic()
         val normalizedAction = when {
-            label.contains("شراء", ignoreCase = true) || label.contains("BUY", ignoreCase = true) -> "BUY"
-            label.contains("بيع", ignoreCase = true) || label.contains("SELL", ignoreCase = true) -> "SELL"
+                    label.contains("شراء", ignoreCase = true) || label.contains("BUY", ignoreCase = true) -> "BUY"
+                    label.contains("بيع", ignoreCase = true) || label.contains("SELL", ignoreCase = true) -> "SELL"
             else -> "WAIT"
         }
 
