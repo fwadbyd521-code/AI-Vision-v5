@@ -64,7 +64,7 @@ object SignalEngine {
         }
 
         // 4) توازن الشراء والبيع
-        if (abs(diff) < 8 && kind != Kind.WAIT) {
+        if (abs(diff) < 5 && kind != Kind.WAIT) {
             kind = Kind.WAIT
             score = score.coerceAtMost(55)
             reason = "توازن بين الشراء (${a.buyPct}%) والبيع (${100 - a.buyPct}%) — لا أفضلية"
@@ -76,12 +76,12 @@ object SignalEngine {
         if (bullishPattern && kind == Kind.SELL) {
             score = (score - 25).coerceAtLeast(5)
             reason = "النمط (${a.pattern}) يعارض البيع"
-            if (score < 60) kind = Kind.WAIT
+            if (score < 52) kind = Kind.WAIT
         }
         if (bearishPattern && kind == Kind.BUY) {
             score = (score - 25).coerceAtLeast(5)
             reason = "النمط (${a.pattern}) يعارض الشراء"
-            if (score < 60) kind = Kind.WAIT
+            if (score < 52) kind = Kind.WAIT
         }
 
         // 6) دوجي/تردد
@@ -92,7 +92,7 @@ object SignalEngine {
         }
 
         // 7) ميل ضعيف
-        if (abs(a.slopePct) < 5 && kind != Kind.WAIT) {
+        if (abs(a.slopePct) < 3 && kind != Kind.WAIT) {
             kind = Kind.WAIT
             score = score.coerceAtMost(55)
             reason = "الميل ضعيف (${a.slopePct}%) — اتجاه غير واضح"

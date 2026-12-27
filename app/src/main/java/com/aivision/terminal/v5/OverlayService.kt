@@ -213,10 +213,10 @@ class OverlayService : Service() {
         pbScr?.progress = s.score
         tvDet?.text = "شموع: ${a.candleCount} (${a.bullishCandles}/${a.bearishCandles})\nشراء/بيع: ${a.buyPct}% / ${100 - a.buyPct}%\nميل: ${a.slopePct}% · موقع: ${a.positionPct}%\nنمط: ${a.pattern}"
         tvWrn?.text = s.reason ?: ""
-        tvEts?.text = when (s.kind) {
-            SignalEngine.Kind.BUY, SignalEngine.Kind.STRONG_BUY -> "دخول: السعر الحالي · هدف: قمة 100% · إيقاف: تحت الدعم"
-            SignalEngine.Kind.SELL, SignalEngine.Kind.STRONG_SELL -> "دخول: السعر الحالي · هدف: قاع 0% · إيقاف: فوق المقاومة"
-            else -> "دخول: — | هدف: — | إيقاف: —"
+tvEts?.text = when (s.kind) {
+            SignalEngine.Kind.BUY, SignalEngine.Kind.STRONG_BUY -> "دخول: شراء | هدف: +1m | إيقاف: 100%"
+            SignalEngine.Kind.SELL, SignalEngine.Kind.STRONG_SELL -> "دخول: بيع | هدف: +1m | إيقاف: 0%"
+            else -> "دخول: - | هدف: - | إيقاف: -"
         }
         val isLand = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val roiNow = TradingPlatforms.byId(prefs.selectedPlatformId).roi(isLand, prefs)
