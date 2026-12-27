@@ -1,8 +1,10 @@
 package com.aivision.terminal.v5
+import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +23,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvResult: TextView
     private var cropView: OverlayCropView? = null
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? -> if (uri != null) analyzeUri(uri) }
+    private val liveLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res -> if (res.resultCode == Activity.RESULT_OK && res.data != null) startLive(res.resultCode, res.data!!) }
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
         setContentView(R.layout.activity_main)
@@ -33,6 +36,7 @@ class MainActivity : AppCompatActivity() {
             refreshUi()
         }
         findViewById<Button>(R.id.btnCalibrate).setOnClickListener { startCrop() }
+        findViewById<Button>(R.id.btnStartLive).setOnClickListener { startLiveFlow() }
         findViewById<Button>(R.id.btnPickImage).setOnClickListener { pickImage.launch("image/*") }
         refreshUi()
     }
@@ -42,6 +46,20 @@ class MainActivity : AppCompatActivity() {
         val p = TradingPlatforms.byId(prefs.selectedPlatformId)
         val ok = if (hasOverlay()) "مفعّلة" else "غير مفعّلة"
         tvPlatform.text = "المنصة: ${p.name} | النافذة: $ok"
+    }
+    private fun startLiveFlow() {
+        if (!hasOverlay()) {
+            Toast.makeText(this, "فعّل صلاحية العرض فوق التطبيقات أولاً", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            return
+        }
+        val mpm = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        liveLauncher.launch(mpm.createScreenCaptureIntent())
+    }
+    private fun startLive(code: Int, data: Intent) {
+        val i = Intent(this, OverlayService::class.java).putExtra("code", code).putExtra("data", data)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
+        Toast.makeText(this, "بدأ المسح الحي", Toast.LENGTH_SHORT).show()
     }
     private fun startCrop() {
         if (!hasOverlay()) {
@@ -60,20 +78,13 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "تم حفظ منطقة المعايرة", Toast.LENGTH_SHORT).show()
         }, { removeCrop() })
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
-        val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.START }
-        runCatching { startService(android.content.Intent(this, com.aivision.terminal.v5.OverlayService::class.java).apply { action = com.aivision.terminal.v5.OverlayService.ACTION_HIDE_HUD }) }
+        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START }
         runCatching { wm.addView(v, lp); cropView = v }
     }
     private fun removeCrop() {
         val v = cropView ?: return
         runCatching { (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(v) }
         cropView = null
-        runCatching { startService(android.content.Intent(this, com.aivision.terminal.v5.OverlayService::class.java).apply { action = com.aivision.terminal.v5.OverlayService.ACTION_SHOW_BUBBLE }) }
     }
     override fun onDestroy() { removeCrop(); super.onDestroy() }
     private fun analyzeUri(uri: Uri) {
