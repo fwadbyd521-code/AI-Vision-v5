@@ -13,20 +13,23 @@ class ChartOverlayView(context: Context) : View(context) {
     private var troughsPts: List<NormPoint> = emptyList()
     private var arrowDir: ArrowDir = ArrowDir.NONE
     private var confidenceNorm: Float = 0f
+    private var signalLabel: String = "WAIT"
 
     private val roiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.parseColor("#38BDF8"); pathEffect = DashPathEffect(floatArrayOf(14f, 10f), 0f) }
-    private val entryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.parseColor("#FACC15"); pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f) }
-    private val tpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.parseColor("#22C55E"); pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f) }
-    private val slPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.parseColor("#EF4444"); pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f) }
-    private val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#F87171") }
-    private val troughPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#4ADE80") }
+    private val entryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.parseColor("#F0B90B"); pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f) }
+    private val tpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.parseColor("#0ECB81"); pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f) }
+    private val slPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.parseColor("#F6465D"); pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f) }
+    private val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#F6465D") }
+    private val troughPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#0ECB81") }
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = Color.WHITE }
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 26f; color = Color.WHITE; setShadowLayer(4f, 0f, 0f, Color.BLACK) }
+    private val badgeBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#CC1E2329") }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 24f; color = Color.WHITE; typeface = Typeface.DEFAULT_BOLD }
     private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
     fun update(roi: Any?, supportNormY: Float?, resistanceNormY: Float?, peaks: List<NormPoint> = emptyList(), troughs: List<NormPoint> = emptyList(), signalKindName: String = "WAIT", confidence: Float = 0f) {
         roiObj = roi; supportY = supportNormY; resistanceY = resistanceNormY
         peaksPts = peaks; troughsPts = troughs
+        signalLabel = signalKindName
         confidenceNorm = if (confidence > 1f) confidence / 100f else confidence
         val dir = when { signalKindName.contains("BUY", true) -> ArrowDir.UP; signalKindName.contains("SELL", true) -> ArrowDir.DOWN; else -> ArrowDir.NONE }
         arrowDir = if (confidenceNorm >= 0.65f) dir else ArrowDir.NONE
@@ -44,6 +47,13 @@ class ChartOverlayView(context: Context) : View(context) {
         return null
     }
 
+    private fun drawTag(canvas: Canvas, text: String, xRight: Float, yBaseline: Float) {
+        val w = labelPaint.measureText(text)
+        val pad = 10f
+        canvas.drawRoundRect(xRight - w - pad * 2, yBaseline - 26f, xRight, yBaseline + 8f, 8f, 8f, badgeBg)
+        canvas.drawText(text, xRight - w - pad, yBaseline, labelPaint)
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val r = roiObj ?: return
@@ -57,18 +67,20 @@ class ChartOverlayView(context: Context) : View(context) {
         val roiH = (bottom - top).coerceAtLeast(1f)
         canvas.drawRect(left, top, right, bottom, roiPaint)
 
-        resistanceY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, slPaint); canvas.drawText("SL", right - 54f, (y - 8f).coerceAtLeast(top + 26f), labelPaint) }
-        if (supportY != null && resistanceY != null) { val y = top + ((supportY!! + resistanceY!!) * 0.5f).coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, entryPaint); canvas.drawText("ENTRY", right - 96f, (y - 8f).coerceAtLeast(top + 26f), labelPaint) }
-        supportY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, tpPaint); canvas.drawText("TP", right - 54f, (y + 28f).coerceAtMost(bottom - 8f), labelPaint) }
+        val pct = (confidenceNorm * 100f).toInt()
+        drawTag(canvas, "BINANCE HUD • $signalLabel $pct%", right - 8f, (top + 32f).coerceAtMost(bottom - 12f))
+
+        resistanceY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, slPaint); drawTag(canvas, "SL", right - 8f, (y - 10f).coerceAtLeast(top + 66f)) }
+        if (supportY != null && resistanceY != null) { val y = top + ((supportY!! + resistanceY!!) * 0.5f).coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, entryPaint); drawTag(canvas, "
+        supportY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, tpPaint); drawTag(canvas, "TP", right - 8f, (y + 34f).coerceAtMost(bottom - 10f)) }
 
         for (pt in peaksPts) { val px = left + pt.x.coerceIn(0f, 1f) * roiW; val py = top + pt.y.coerceIn(0f, 1f) * roiH; canvas.drawCircle(px, py, 8f, peakPaint); canvas.drawCircle(px, py, 8f, ringPaint) }
         for (pt in troughsPts) { val px = left + pt.x.coerceIn(0f, 1f) * roiW; val py = top + pt.y.coerceIn(0f, 1f) * roiH; canvas.drawCircle(px, py, 8f, troughPaint); canvas.drawCircle(px, py, 8f, ringPaint) }
 
-     
         if (arrowDir != ArrowDir.NONE) {
             val cx = right - 48f; val cy = top + roiH * 0.5f; val pth = Path()
-            if (arrowDir == ArrowDir.DOWN) { arrowPaint.color = Color.parseColor("#EF4444"); pth.moveTo(cx, cy + 42f); pth.lineTo(cx - 24f, cy - 10f); pth.lineTo(cx + 24f, cy - 10f) }
-            else { arrowPaint.color = Color.parseColor("#22C55E"); pth.moveTo(cx, cy - 42f); pth.lineTo(cx - 24f, cy + 10f); pth.lineTo(cx + 24f, cy + 10f) }
+            if (arrowDir == ArrowDir.DOWN) { arrowPaint.color = Color.parseColor("#F6465D"); pth.moveTo(cx, cy + 42f); pth.lineTo(cx - 24f, cy - 10f); pth.lineTo(cx + 24f, cy - 10f) }
+            else { arrowPaint.color = Color.parseColor("#0ECB81"); pth.moveTo(cx, cy - 42f); pth.lineTo(cx - 24f, cy + 10f); pth.lineTo(cx + 24f, cy + 10f) }
             pth.close(); canvas.drawPath(pth, arrowPaint)
         }
     }
