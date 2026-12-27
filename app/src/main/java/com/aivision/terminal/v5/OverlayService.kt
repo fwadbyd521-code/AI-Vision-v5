@@ -220,7 +220,7 @@ tvEts?.text = when (s.kind) {
         }
         val isLand = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val roiNow = TradingPlatforms.byId(prefs.selectedPlatformId).roi(isLand, prefs)
-        ov?.update(roiNow, a.supportNormY, a.resistanceNormY, a.peaks, a.troughs)
+        ov?.update(roiNow, a.supportNormY, a.resistanceNormY, a.peaks, a.troughs, s.kind.name, s.score.toFloat())
         val sp = s.spokenText()
         if (prefs.ttsEnabled && ttsReady && sp.isNotEmpty() && sp != lastSpoken) { tts?.speak(sp, TextToSpeech.QUEUE_FLUSH, null, "v5"); lastSpoken = sp }
     }
