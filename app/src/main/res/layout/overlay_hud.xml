@@ -1,12 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:background="#E60B0F17" android:padding="10dp">
-    <TextView android:id="@+id/tvSignal" android:layout_width="230dp" android:layout_height="wrap_content" android:gravity="center" android:text="WAIT" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:background="#475569" android:padding="8dp"/>
-    <TextView android:id="@+id/tvScore" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="الثقة: —" android:textColor="#FFFFFF" android:textSize="13sp" android:layout_marginTop="6dp"/>
-    <TextView android:id="@+id/tvDetails" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textColor="#CBD5E1" android:textSize="12sp" android:layout_marginTop="4dp" android:lineSpacingExtra="3dp"/>
-    <TextView android:id="@+id/tvWarn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#FACC15" android:textSize="12sp" android:layout_marginTop="4dp"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
-        <Button android:id="@+id/btnScan" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="مسح"/>
-        <Button android:id="@+id/btnAuto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="تلقائي"/>
-        <Button android:id="@+id/btnClose" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="إغلاق"/>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="wrap_content" android:layout_height="wrap_content">
+    <LinearLayout android:id="@+id/hudPanel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:background="#E60B0F17" android:padding="10dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/btnMin" android:layout_width="42dp" android:layout_height="34dp" android:text="-" android:textColor="#FFFFFF" android:textSize="18sp" android:gravity="center" android:background="#334155"/>
+            <TextView android:id="@+id/tvPlatform" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="AI Vision" android:textColor="#FFFFFF" android:textSize="12sp"/>
+            <TextView android:id="@+id/btnClose" android:layout_width="42dp" android:layout_height="34dp" android:text="x" android:textColor="#EF4444" android:textSize="18sp" android:gravity="center" android:background="#334155"/>
+        </LinearLayout>
+        <TextView android:id="@+id/tvSignal" android:layout_width="230dp" android:layout_height="wrap_content" android:gravity="center" android:text="WAIT" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:background="#475569" android:padding="8dp" android:layout_marginTop="4dp"/>
+        <TextView android:id="@+id/tvScore" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="الثقة: —" android:textColor="#FFFFFF" android:textSize="13sp" android:layout_marginTop="6dp"/>
+        <ProgressBar android:id="@+id/pbScore" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="0" android:layout_marginTop="2dp"/>
+        <TextView android:id="@+id/tvEts" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="دخول: — | هدف: — | إيقاف: —" android:textColor="#93C5FD" android:textSize="11sp" android:layout_marginTop="6dp"/>
+        <TextView android:id="@+id/tvDetails" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textColor="#CBD5E1" android:textSize="11sp" android:layout_marginTop="4dp"/>
+        <TextView android:id="@+id/tvWarn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#FACC15" android:textSize="11sp" android:layout_marginTop="4dp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/btnScan" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="مسح" android:textColor="#FFFFFF" android:textSize="12sp" android:gravity="center" android:padding="8dp" android:background="#334155"/>
+            <TextView android:id="@+id/btnAuto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="تلقائي" android:textColor="#FFFFFF" android:textSize="12sp" android:gravity="center" android:padding="8dp" android:background="#334155"/>
+            <TextView android:id="@+id/btnPlatform" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="منصة" android:textColor="#FFFFFF" android:textSize="12sp" android:gravity="center" android:padding="8dp" android:background="#334155"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+            <TextView android:id="@+id/btnTts" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="صوت: ON" android:textColor="#FFFFFF" android:textSize="12sp" android:gravity="center" android:padding="8dp" android:background="#334155"/>
+            <TextView android:id="@+id/btnOpacity" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="شفافية" android:textColor="#FFFFFF" android:textSize="12sp" android:gravity="center" android:padding="8dp" android:background="#334155"/>
+            <TextView android:id="@+id/btnCrop" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="المنطقة" android:textColor="#FFFFFF" android:textSize="12sp" android:gravity="center" android:padding="8dp" android:background="#334155"/>
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+    <TextView android:id="@+id/hudBubble" android:layout_width="56dp" android:layout_height="56dp" android:text="AI" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:gravity="center" android:background="@drawable/bg_bubble" android:visibility="gone"/>
+</FrameLayout>

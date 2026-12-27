@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnStartLive).setOnClickListener { startLiveFlow() }
         findViewById<Button>(R.id.btnPickImage).setOnClickListener { pickImage.launch("image/*") }
         refreshUi()
+        if (intent?.getBooleanExtra("openCrop", false) == true) startCrop()
     }
     override fun onResume() { super.onResume(); if (::prefs.isInitialized) refreshUi() }
     private fun hasOverlay() = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)
