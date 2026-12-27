@@ -15,23 +15,77 @@ class ChartOverlayView(context: Context) : View(context) {
     private var confidenceNorm: Float = 0f
     private var signalLabel: String = "WAIT"
 
-    private val roiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.parseColor("#38BDF8"); pathEffect = DashPathEffect(floatArrayOf(14f, 10f), 0f) }
-    private val entryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.parseColor("#F0B90B"); pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f) }
-    private val tpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.parseColor("#0ECB81"); pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f) }
-    private val slPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = Color.parseColor("#F6465D"); pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f) }
-    private val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#F6465D") }
-    private val troughPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#0ECB81") }
-    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = Color.WHITE }
-    private val badgeBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.parseColor("#CC1E2329") }
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 24f; color = Color.WHITE; typeface = Typeface.DEFAULT_BOLD }
-    private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val roiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3f
+        color = Color.parseColor("#38BDF8")
+        pathEffect = DashPathEffect(floatArrayOf(14f, 10f), 0f)
+    }
+    private val entryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3f
+        color = Color.parseColor("#F0B90B")
+        pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f)
+    }
+    private val tpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f
+        color = Color.parseColor("#0ECB81")
+        pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f)
+    }
+    private val slPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f
+        color = Color.parseColor("#F6465D")
+        pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f)
+    }
+    private val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#F6465D")
+    }
+    private val troughPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#0ECB81")
+    }
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2f
+        color = Color.WHITE
+    }
+    private val badgeBg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#CC1E2329")
+    }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 24f
+        color = Color.WHITE
+        typeface = Typeface.DEFAULT_BOLD
+    }
+    private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
 
-    fun update(roi: Any?, supportNormY: Float?, resistanceNormY: Float?, peaks: List<NormPoint> = emptyList(), troughs: List<NormPoint> = emptyList(), signalKindName: String = "WAIT", confidence: Float = 0f) {
-        roiObj = roi; supportY = supportNormY; resistanceY = resistanceNormY
-        peaksPts = peaks; troughsPts = troughs
+    fun update(
+        roi: Any?,
+        supportNormY: Float?,
+        resistanceNormY: Float?,
+        peaks: List<NormPoint> = emptyList(),
+        troughs: List<NormPoint> = emptyList(),
+        signalKindName: String = "WAIT",
+        confidence: Float = 0f
+    ) {
+        roiObj = roi
+        supportY = supportNormY
+        resistanceY = resistanceNormY
+        peaksPts = peaks
+        troughsPts = troughs
         signalLabel = signalKindName
         confidenceNorm = if (confidence > 1f) confidence / 100f else confidence
-        val dir = when { signalKindName.contains("BUY", true) -> ArrowDir.UP; signalKindName.contains("SELL", true) -> ArrowDir.DOWN; else -> ArrowDir.NONE }
+        val dir = when {
+            signalKindName.contains("BUY", true) -> ArrowDir.UP
+            signalKindName.contains("SELL", true) -> ArrowDir.DOWN
+            else -> ArrowDir.NONE
+        }
         arrowDir = if (confidenceNorm >= 0.65f) dir else ArrowDir.NONE
         invalidate()
     }
@@ -39,10 +93,12 @@ class ChartOverlayView(context: Context) : View(context) {
     private fun prop(obj: Any, vararg names: String): Float? {
         for (n in names) {
             try {
-                val m = obj.javaClass.methods.firstOrNull { it.name.equals("get" + n.replaceFirstChar { c -> c.uppercase() }, true) && it.parameterCount == 0 }
+                val getter = "get" + n.replaceFirstChar { c -> c.uppercase() }
+                val m = obj.javaClass.methods.firstOrNull { it.name.equals(getter, true) && it.parameterCount == 0 }
                 val v = m?.invoke(obj) ?: obj.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(obj)
                 if (v is Number) return v.toFloat()
-            } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+            }
         }
         return null
     }
@@ -57,8 +113,10 @@ class ChartOverlayView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val r = roiObj ?: return
-        val w = width.toFloat(); val h = height.toFloat()
+        val w = width.toFloat()
+        val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
+
         val left = (prop(r, "left", "l") ?: 0f) * w
         val top = (prop(r, "top", "t") ?: 0f) * h
         val right = (prop(r, "right", "r") ?: 1f) * w
@@ -68,20 +126,61 @@ class ChartOverlayView(context: Context) : View(context) {
         canvas.drawRect(left, top, right, bottom, roiPaint)
 
         val pct = (confidenceNorm * 100f).toInt()
-        drawTag(canvas, "BINANCE HUD • $signalLabel $pct%", right - 8f, (top + 32f).coerceAtMost(bottom - 12f))
+        val hudY = (top + 32f).coerceAtMost(bottom - 12f)
+        drawTag(canvas, "BINANCE HUD • $signalLabel $pct%", right - 8f, hudY)
 
-        resistanceY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, slPaint); drawTag(canvas, "SL", right - 8f, (y - 10f).coerceAtLeast(top + 66f)) }
-        if (supportY != null && resistanceY != null) { val y = top + ((supportY!! + resistanceY!!) * 0.5f).coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, entryPaint); drawTag(
-        supportY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, tpPaint); drawTag(canvas, "TP", right - 8f, (y + 34f).coerceAtMost(bottom - 10f)) }
+        val res = resistanceY
+        if (res != null) {
+            val y = top + res.coerceIn(0f, 1f) * roiH
+            canvas.drawLine(left, y, right, y, slPaint)
+            drawTag(canvas, "SL", right - 8f, (y - 10f).coerceAtLeast(top + 66f))
+        }
 
-        for (pt in peaksPts) { val px = left + pt.x.coerceIn(0f, 1f) * roiW; val py = top + pt.y.coerceIn(0f, 1f) * roiH; canvas.drawCircle(px, py, 8f, peakPaint); canvas.drawCircle(px, py, 8f, ringPaint) }
-        for (pt in troughsPts) { val px = left + pt.x.coerceIn(0f, 1f) * roiW; val py = top + pt.y.coerceIn(0f, 1f) * roiH; canvas.drawCircle(px, py, 8f, troughPaint); canvas.drawCircle(px, py, 8f, ringPaint) }
+        val sup = supportY
+        if (sup != null && res != null) {
+            val midNorm = ((sup + res) * 0.5f).coerceIn(0f, 1f)
+            val y = top + midNorm * roiH
+            canvas.drawLine(left, y, right, y, entryPaint)
+            drawTag(canvas, "ENTRY", right - 8f, (y - 10f).coerceAtLeast(top + 66f))
+        }
+
+        if (sup != null) {
+            val y = top + sup.coerceIn(0f, 1f) * roiH
+            canvas.drawLine(left, y, right, y, tpPaint)
+            drawTag(canvas, "TP", right - 8f, (y + 34f).coerceAtMost(bottom - 10f))
+        }
+
+        for (pt in peaksPts) {
+            val px = left + pt.x.coerceIn(0f, 1f) * roiW
+            val py = top + pt.y.coerceIn(0f, 1f) * roiH
+            canvas.drawCircle(px, py, 8f, peakPaint)
+            canvas.drawCircle(px, py, 8f, ringPaint)
+        }
+
+        for (pt in troughsPts) {
+            val px = left + pt.x.coerceIn(0f, 1f) * roiW
+            val py = top + pt.y.coerceIn(0f, 1f) * roiH
+            canvas.drawCircle(px, py, 8f, troughPaint)
+            canvas.drawCircle(px, py, 8f, ringPaint)
+        }
 
         if (arrowDir != ArrowDir.NONE) {
-            val cx = right - 48f; val cy = top + roiH * 0.5f; val pth = Path()
-            if (arrowDir == ArrowDir.DOWN) { arrowPaint.color = Color.parseColor("#F6465D"); pth.moveTo(cx, cy + 42f); pth.lineTo(cx - 24f, cy - 10f); pth.lineTo(cx + 24f, cy - 10f) }
-            else { arrowPaint.color = Color.parseColor("#0ECB81"); pth.moveTo(cx, cy - 42f); pth.lineTo(cx - 24f, cy + 10f); pth.lineTo(cx + 24f, cy + 10f) }
-            pth.close(); canvas.drawPath(pth, arrowPaint)
+            val cx = right - 48f
+            val cy = top + roiH * 0.5f
+            val pth = Path()
+            if (arrowDir == ArrowDir.DOWN) {
+                arrowPaint.color = Color.parseColor("#F6465D")
+                pth.moveTo(cx, cy + 42f)
+                pth.lineTo(cx - 24f, cy - 10f)
+                pth.lineTo(cx + 24f, cy - 10f)
+            } else {
+                arrowPaint.color = Color.parseColor("#0ECB81")
+                pth.moveTo(cx, cy - 42f)
+                pth.lineTo(cx - 24f, cy + 10f)
+                pth.lineTo(cx + 24f, cy + 10f)
+            }
+            pth.close()
+            canvas.drawPath(pth, arrowPaint)
         }
     }
 }
