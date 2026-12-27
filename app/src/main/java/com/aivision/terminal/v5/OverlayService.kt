@@ -35,7 +35,7 @@ class OverlayService : Service() {
     private var wh: Handler? = null
     private var auto = false; private var busy = false
     private val autoTask = object : Runnable { override fun run() { if (auto) { scan(); ui.postDelayed(this, 2500L) } } }
-    private val cb = object : MediaProjection.Callback() { override fun stop() {} override fun onStop() { stopSelf() } }
+    private val cb = object : MediaProjection.Callback() { override fun onStop() { stopSelf() } }
     override fun onCreate() {
         super.onCreate()
         prefs = OverlayPreferences(this)
