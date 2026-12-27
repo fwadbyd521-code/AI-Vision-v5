@@ -48,10 +48,10 @@ class ChartOverlayView(context: Context) : View(context) {
     }
 
     private fun drawTag(canvas: Canvas, text: String, xRight: Float, yBaseline: Float) {
-        val w = labelPaint.measureText(text)
+        val tagW = labelPaint.measureText(text)
         val pad = 10f
-        canvas.drawRoundRect(xRight - w - pad * 2, yBaseline - 26f, xRight, yBaseline + 8f, 8f, 8f, badgeBg)
-        canvas.drawText(text, xRight - w - pad, yBaseline, labelPaint)
+        canvas.drawRoundRect(xRight - tagW - pad * 2, yBaseline - 26f, xRight, yBaseline + 8f, 8f, 8f, badgeBg)
+        canvas.drawText(text, xRight - tagW - pad, yBaseline, labelPaint)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -71,7 +71,7 @@ class ChartOverlayView(context: Context) : View(context) {
         drawTag(canvas, "BINANCE HUD • $signalLabel $pct%", right - 8f, (top + 32f).coerceAtMost(bottom - 12f))
 
         resistanceY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, slPaint); drawTag(canvas, "SL", right - 8f, (y - 10f).coerceAtLeast(top + 66f)) }
-        if (supportY != null && resistanceY != null) { val y = top + ((supportY!! + resistanceY!!) * 0.5f).coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, entryPaint); drawTag(canvas, "
+        if (supportY != null && resistanceY != null) { val y = top + ((supportY!! + resistanceY!!) * 0.5f).coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, entryPaint); drawTag(
         supportY?.let { ny -> val y = top + ny.coerceIn(0f, 1f) * roiH; canvas.drawLine(left, y, right, y, tpPaint); drawTag(canvas, "TP", right - 8f, (y + 34f).coerceAtMost(bottom - 10f)) }
 
         for (pt in peaksPts) { val px = left + pt.x.coerceIn(0f, 1f) * roiW; val py = top + pt.y.coerceIn(0f, 1f) * roiH; canvas.drawCircle(px, py, 8f, peakPaint); canvas.drawCircle(px, py, 8f, ringPaint) }
