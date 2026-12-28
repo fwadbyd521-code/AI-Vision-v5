@@ -36,7 +36,7 @@ object ChartAnalyzer {
             val start = i; var end = i
             while (i < w && cols[i] > 0) { end = i; i++ }
             val cw = end - start + 1
-            if (cw < 1 || cw > (w * 0.55f).toInt()) continue
+            if (cw < 2 || cw > max(12, (w * 0.08f).toInt())) continue
             var minY = h; var maxY = -1; val rowW = IntArray(h)
             for (yy in 0 until h) {
                 var cnt = 0
@@ -52,8 +52,24 @@ object ChartAnalyzer {
             for (yy in minY..maxY) for (xx in start..end) {
                 when (mask[yy][xx].toInt()) { 1 -> gr++; 2 -> rd++ }
             }
-            if (gr + rd < 6) continue
-            candles.add(Candle(start, end, minY, maxY, bt, bb, gr >= rd, gr, rd))
+            if (gr + rd < 4) continue
+            val isBullC = gr >= rd
+                val prev = candles.lastOrNull()
+                if (prev != null && (start - prev.end) <= 1 && prev.isBull == isBullC && (end - prev.start) <= max(14, (w * 0.09f).toInt())) {
+                    candles[candles.lastIndex] = Candle(
+                        prev.start,
+                        end,
+                        minOf(prev.minY, minY),
+                        maxOf(prev.maxY, maxY),
+                        minOf(prev.bodyTop, bt),
+                        maxOf(prev.bodyBottom, bb),
+                        isBullC,
+                        prev.green + gr,
+                        prev.red + rd
+                    )
+                } else {
+                    candles.add(Candle(start, end, minY, maxY, bt, bb, isBullC, gr, rd))
+                }
         }
         if (candles.isEmpty()) return AnalysisResult.empty("لم يتم العثور على شموع — استخدم صورة شارت مقصوصة")
         val n = candles.size
