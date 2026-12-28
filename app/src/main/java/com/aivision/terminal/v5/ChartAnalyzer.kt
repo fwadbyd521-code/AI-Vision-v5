@@ -52,7 +52,7 @@ object ChartAnalyzer {
             for (yy in minY..maxY) for (xx in start..end) {
                 when (mask[yy][xx].toInt()) { 1 -> gr++; 2 -> rd++ }
             }
-            if (gr + rd < 3) continue
+            if (gr + rd < 6) continue
             candles.add(Candle(start, end, minY, maxY, bt, bb, gr >= rd, gr, rd))
         }
         if (candles.isEmpty()) return AnalysisResult.empty("لم يتم العثور على شموع — استخدم صورة شارت مقصوصة")
@@ -76,12 +76,24 @@ object ChartAnalyzer {
         val slope = if (abs(den) > 1e-6) (n * sxy - sx * sy) / den else 0.0
         val slopePct = (slope * (n - 1) * 100.0).roundToInt().coerceIn(-100, 100)
 
-        val peaks = ArrayList<NormPoint>(); val troughs = ArrayList<NormPoint>()
+        val peaks = ArrayList<NormPoint>()
+        val troughs = ArrayList<NormPoint>()
+        val minGap = 2
+        var lastPeakIdx = -minGap
+        var lastTroughIdx = -minGap
         for (k in 1 until n - 1) {
-            val a = candles[k - 1]; val b = candles[k]; val c = candles[k + 1]
+            val a = candles[k - 1]
+            val b = candles[k]
+            val c = candles[k + 1]
             val cx = ((b.x0 + b.x1) / 2f) / w
-            if (b.highY <= a.highY && b.highY <= c.highY) peaks.add(NormPoint(cx, b.highY.toFloat() / h))
-            if (b.lowY >= a.lowY && b.lowY >= c.lowY) troughs.add(NormPoint(cx, b.lowY.toFloat() / h))
+            if (b.highY <= a.highY && b.highY <= c.highY && (k - lastPeakIdx) >= minGap) {
+                peaks.add(NormPoint(cx, (b.highY.toFloat() / h).coerceIn(0f, 1f)))
+                lastPeakIdx = k
+            }
+            if (b.lowY >= a.lowY && b.lowY >= c.lowY && (k - lastTroughIdx) >= minGap) {
+                troughs.add(NormPoint(cx, (b.lowY.toFloat() / h).coerceIn(0f, 1f)))
+                lastTroughIdx = k
+            }
         }
         val pattern = detectPattern(candles)
         return AnalysisResult(n, bull, bear, buyPct, slopePct, pos, pattern, if (dark >= light) "داكن" else "فاتح", supY.toFloat() / h, resY.toFloat() / h, peaks.takeLast(10), troughs.takeLast(10))
