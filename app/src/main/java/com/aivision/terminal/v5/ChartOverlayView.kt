@@ -123,7 +123,7 @@ class ChartOverlayView(context: Context) : View(context) {
         textAlign = Paint.Align.CENTER
     }
     private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(225, 244, 63, 94)
+        color = Color.rgb(244, 63, 94)
         style = Paint.Style.STROKE
         strokeWidth = 5f
         strokeCap = Paint.Cap.ROUND
@@ -208,9 +208,10 @@ class ChartOverlayView(context: Context) : View(context) {
             val rectR = cx + cardW / 2f
             val rectB = cy + cardH / 2f
 
+            val accentColor: Int = if (isBullDir) Color.rgb(34, 197, 94) else Color.rgb(239, 68, 68)
             cardPaint.color = if (isBullDir) Color.argb(185, 16, 42, 32) else Color.argb(185, 48, 18, 28)
-            cardBorderPaint.color = if (isBullDir) Color.argb(230, 34, 197, 94) else Color.argb(230, 239, 68, 68)
-            arrowPaint.color = cardBorderPaint.color
+            cardBorderPaint.color = accentColor
+            arrowPaint.color = accentColor
 
             canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, cardPaint)
             canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, cardBorderPaint)
