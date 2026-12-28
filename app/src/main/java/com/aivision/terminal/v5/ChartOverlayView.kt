@@ -103,27 +103,24 @@ class ChartOverlayView(context: Context) : View(context) {
         return null
     }
 
-    private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(185, 28, 16, 28)
+    private val hudCardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
-    private val cardBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(220, 239, 68, 68)
+    private val hudCardBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2.5f
     }
-    private val cardTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val hudCardTitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textSize = 26f
         textAlign = Paint.Align.CENTER
     }
-    private val markerLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val hudMarkerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(235, 248, 250, 252)
         textSize = 21f
         textAlign = Paint.Align.CENTER
     }
-    private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(244, 63, 94)
+    private val hudArrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 5f
         strokeCap = Paint.Cap.ROUND
@@ -182,23 +179,23 @@ class ChartOverlayView(context: Context) : View(context) {
             canvas.drawCircle(px, py, 8f, peakPaint)
             canvas.drawCircle(px, py, 8f, ringPaint)
         }
-        for (i, pt) in peaksPts.withIndex()) {
-            val px = left + pt.x.coerceIn(0f, 1f) * roiW
-            val py = top + pt.y.coerceIn(0f, 1f) * roiH
-            val tag = if (i == peaksPts.lastIndex) "قمة" else "ق"
-            canvas.drawText(tag, px, (py - 14f).coerceAtLeast(top + 24f), markerLabelPaint)
+        for (idx in peaksPts.indices) {
+            val pPt = peaksPts[idx]
+            val px = left + pPt.x.coerceIn(0f, 1f) * roiW
+            val py = top + pPt.y.coerceIn(0f, 1f) * roiH
+            val tag = if (idx == peaksPts.lastIndex) "قمة" else "ق"
+            canvas.drawText(tag, px, (py - 14f).coerceAtLeast(top + 24f), hudMarkerPaint)
         }
-        for (i, pt) in troughsPts.withIndex()) {
-            val px = left + pt.x.coerceIn(0f, 1f) * roiW
-            val py = top + pt.y.coerceIn(0f, 1f) * roiH
-            val tag = if (i == troughsPts.lastIndex) "قاع" else "قع"
-            canvas.drawText(tag, px, (py + 26f).coerceAtMost(bottom - 10f), markerLabelPaint)
+        for (idx in troughsPts.indices) {
+            val tPt = troughsPts[idx]
+            val px = left + tPt.x.coerceIn(0f, 1f) * roiW
+            val py = top + tPt.y.coerceIn(0f, 1f) * roiH
+            val tag = if (idx == troughsPts.lastIndex) "قاع" else "قع"
+            canvas.drawText(tag, px, (py + 26f).coerceAtMost(bottom - 10f), hudMarkerPaint)
         }
-
-        val isBuy = signalLabel.contains("BUY", true)
-        val isSell = signalLabel.contains("SELL", true) || signalLabel.contains("PUT", true)
-        if (isBuy || isSell) {
-            val isBullDir = isBuy
+        val isBuyHud = signalLabel.contains("BUY", true)
+        val isSellHud = signalLabel.contains("SELL", true) || signalLabel.contains("PUT", true)
+        if (isBuyHud || isSellHud) {
             val cardW = (roiW * 0.54f).coerceIn(240f, 520f)
             val cardH = 84f
             val cx = left + roiW * 0.46f
@@ -208,26 +205,26 @@ class ChartOverlayView(context: Context) : View(context) {
             val rectR = cx + cardW / 2f
             val rectB = cy + cardH / 2f
 
-            val accentColor: Int = if (isBullDir) Color.rgb(34, 197, 94) else Color.rgb(239, 68, 68)
-            cardPaint.color = if (isBullDir) Color.argb(185, 16, 42, 32) else Color.argb(185, 48, 18, 28)
-            cardBorderPaint.color = accentColor
-            arrowPaint.color = accentColor
+            val accent: Int = if (isBuyHud) Color.rgb(34, 197, 94) else Color.rgb(239, 68, 68)
+            hudCardPaint.color = if (isBuyHud) Color.argb(185, 16, 42, 32) else Color.argb(185, 48, 18, 28)
+            hudCardBorderPaint.color = accent
+            hudArrowPaint.color = accent
 
-            canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, cardPaint)
-            canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, cardBorderPaint)
+            canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, hudCardPaint)
+            canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, hudCardBorderPaint)
 
-            val title = if (isBullDir) "CALL $pct%" else "PUT $pct%"
-            val subtitle = if (isBullDir) "استمرار صاعد نحو منطقة العرض" else "استمرار هابط نحو منطقة الطلب"
-            canvas.drawText(title, cx, rectT + 32f, cardTextPaint)
-            canvas.drawText(subtitle, cx, rectT + 66f, markerLabelPaint)
+            val title = if (isBuyHud) "CALL $pct%".trim() else "PUT $pct%".trim()
+            val subtitle = if (isBuyHud) "استمرار صاعد نحو منطقة العرض" else "استمرار هابط نحو منطقة الطلب"
+            canvas.drawText(title, cx, rectT + 32f, hudCardTitlePaint)
+            canvas.drawText(subtitle, cx, rectT + 66f, hudMarkerPaint)
 
-            val targetY = if (isBullDir) (top + 38f) else (bottom - 38f)
-            val startY = if (isBullDir) rectT else rectB
+            val targetY = if (isBuyHud) (top + 38f) else (bottom - 38f)
+            val startY = if (isBuyHud) rectT else rectB
             val ax = (right - 135f).coerceAtLeast(left + 90f)
-            canvas.drawLine(ax, startY, ax, targetY, arrowPaint)
-            val dirSign = if (isBullDir) 1f else -1f
-            canvas.drawLine(ax, targetY, ax - 14f, targetY + dirSign * 16f, arrowPaint)
-            canvas.drawLine(ax, targetY, ax + 14f, targetY + dirSign * 16f, arrowPaint)
+            canvas.drawLine(ax, startY, ax, targetY, hudArrowPaint)
+            val dirSign = if (isBuyHud) 1f else -1f
+            canvas.drawLine(ax, targetY, ax - 14f, targetY + dirSign * 16f, hudArrowPaint)
+            canvas.drawLine(ax, targetY, ax + 14f, targetY + dirSign * 16f, hudArrowPaint)
         }
 
         for (pt in troughsPts) {
