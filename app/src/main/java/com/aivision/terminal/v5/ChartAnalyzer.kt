@@ -36,7 +36,7 @@ object ChartAnalyzer {
             val start = i; var end = i
             while (i < w && cols[i] > 0) { end = i; i++ }
             val cw = end - start + 1
-            if (cw < 2 || cw > max(12, (w * 0.08f).toInt())) continue
+            if (cw < 1 || cw > (w * 0.55f).toInt()) continue
             var minY = h; var maxY = -1; val rowW = IntArray(h)
             for (yy in 0 until h) {
                 var cnt = 0
@@ -52,24 +52,8 @@ object ChartAnalyzer {
             for (yy in minY..maxY) for (xx in start..end) {
                 when (mask[yy][xx].toInt()) { 1 -> gr++; 2 -> rd++ }
             }
-            if (gr + rd < 4) continue
-            val isBullC = gr >= rd
-                val prev = candles.lastOrNull()
-                if (prev != null && (start - prev.end) <= 1 && prev.isBull == isBullC && (end - prev.start) <= max(14, (w * 0.09f).toInt())) {
-                    candles[candles.lastIndex] = Candle(
-                        prev.start,
-                        end,
-                        minOf(prev.minY, minY),
-                        maxOf(prev.maxY, maxY),
-                        minOf(prev.bodyTop, bt),
-                        maxOf(prev.bodyBottom, bb),
-                        isBullC,
-                        prev.green + gr,
-                        prev.red + rd
-                    )
-                } else {
-                    candles.add(Candle(start, end, minY, maxY, bt, bb, isBullC, gr, rd))
-                }
+            if (gr + rd < 3) continue
+            candles.add(Candle(start, end, minY, maxY, bt, bb, gr >= rd, gr, rd))
         }
         if (candles.isEmpty()) return AnalysisResult.empty("لم يتم العثور على شموع — استخدم صورة شارت مقصوصة")
         val n = candles.size
@@ -92,24 +76,12 @@ object ChartAnalyzer {
         val slope = if (abs(den) > 1e-6) (n * sxy - sx * sy) / den else 0.0
         val slopePct = (slope * (n - 1) * 100.0).roundToInt().coerceIn(-100, 100)
 
-        val peaks = ArrayList<NormPoint>()
-        val troughs = ArrayList<NormPoint>()
-        val minGap = 2
-        var lastPeakIdx = -minGap
-        var lastTroughIdx = -minGap
+        val peaks = ArrayList<NormPoint>(); val troughs = ArrayList<NormPoint>()
         for (k in 1 until n - 1) {
-            val a = candles[k - 1]
-            val b = candles[k]
-            val c = candles[k + 1]
+            val a = candles[k - 1]; val b = candles[k]; val c = candles[k + 1]
             val cx = ((b.x0 + b.x1) / 2f) / w
-            if (b.highY <= a.highY && b.highY <= c.highY && (k - lastPeakIdx) >= minGap) {
-                peaks.add(NormPoint(cx, (b.highY.toFloat() / h).coerceIn(0f, 1f)))
-                lastPeakIdx = k
-            }
-            if (b.lowY >= a.lowY && b.lowY >= c.lowY && (k - lastTroughIdx) >= minGap) {
-                troughs.add(NormPoint(cx, (b.lowY.toFloat() / h).coerceIn(0f, 1f)))
-                lastTroughIdx = k
-            }
+            if (b.highY <= a.highY && b.highY <= c.highY) peaks.add(NormPoint(cx, b.highY.toFloat() / h))
+            if (b.lowY >= a.lowY && b.lowY >= c.lowY) troughs.add(NormPoint(cx, b.lowY.toFloat() / h))
         }
         val pattern = detectPattern(candles)
         return AnalysisResult(n, bull, bear, buyPct, slopePct, pos, pattern, if (dark >= light) "داكن" else "فاتح", supY.toFloat() / h, resY.toFloat() / h, peaks.takeLast(10), troughs.takeLast(10))
