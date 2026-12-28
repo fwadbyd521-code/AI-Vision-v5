@@ -103,6 +103,32 @@ class ChartOverlayView(context: Context) : View(context) {
         return null
     }
 
+    private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(185, 28, 16, 28)
+        style = Paint.Style.FILL
+    }
+    private val cardBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(220, 239, 68, 68)
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f
+    }
+    private val cardTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textSize = 26f
+        textAlign = Paint.Align.CENTER
+    }
+    private val markerLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(235, 248, 250, 252)
+        textSize = 21f
+        textAlign = Paint.Align.CENTER
+    }
+    private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(225, 244, 63, 94)
+        style = Paint.Style.STROKE
+        strokeWidth = 5f
+        strokeCap = Paint.Cap.ROUND
+    }
+
     private fun drawTag(canvas: Canvas, text: String, xRight: Float, yBaseline: Float) {
         val tagW = labelPaint.measureText(text)
         val pad = 10f
@@ -155,6 +181,52 @@ class ChartOverlayView(context: Context) : View(context) {
             val py = top + pt.y.coerceIn(0f, 1f) * roiH
             canvas.drawCircle(px, py, 8f, peakPaint)
             canvas.drawCircle(px, py, 8f, ringPaint)
+        }
+        for (i, pt) in peaksPts.withIndex()) {
+            val px = left + pt.x.coerceIn(0f, 1f) * roiW
+            val py = top + pt.y.coerceIn(0f, 1f) * roiH
+            val tag = if (i == peaksPts.lastIndex) "قمة" else "ق"
+            canvas.drawText(tag, px, (py - 14f).coerceAtLeast(top + 24f), markerLabelPaint)
+        }
+        for (i, pt) in troughsPts.withIndex()) {
+            val px = left + pt.x.coerceIn(0f, 1f) * roiW
+            val py = top + pt.y.coerceIn(0f, 1f) * roiH
+            val tag = if (i == troughsPts.lastIndex) "قاع" else "قع"
+            canvas.drawText(tag, px, (py + 26f).coerceAtMost(bottom - 10f), markerLabelPaint)
+        }
+
+        val isBuy = signalLabel.contains("BUY", true)
+        val isSell = signalLabel.contains("SELL", true) || signalLabel.contains("PUT", true)
+        if (isBuy || isSell) {
+            val isBullDir = isBuy
+            val cardW = (roiW * 0.54f).coerceIn(240f, 520f)
+            val cardH = 84f
+            val cx = left + roiW * 0.46f
+            val cy = top + roiH * 0.30f
+            val rectL = cx - cardW / 2f
+            val rectT = cy - cardH / 2f
+            val rectR = cx + cardW / 2f
+            val rectB = cy + cardH / 2f
+
+            cardPaint.color = if (isBullDir) Color.argb(185, 16, 42, 32) else Color.argb(185, 48, 18, 28)
+            cardBorderPaint.color = if (isBullDir) Color.argb(230, 34, 197, 94) else Color.argb(230, 239, 68, 68)
+            arrowPaint.color = cardBorderPaint.color
+
+            canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, cardPaint)
+            canvas.drawRoundRect(rectL, rectT, rectR, rectB, 14f, 14f, cardBorderPaint)
+
+            val title = if (isBullDir) "CALL $pct%" else "PUT $pct%"
+            val subtitle = if (isBullDir) "استمرار صاعد نحو منطقة العرض" else "استمرار هابط نحو منطقة الطلب"
+            canvas.drawText(title, cx, rectT + 32f, cardTextPaint)
+            canvas.drawText(subtitle, cx, rectT + 66f, markerLabelPaint)
+
+            val targetY = if (isBullDir) (top + 38f) else (bottom - 38f)
+            val startY = if (isBullDir) rectT else rectB
+            val ax = (right - 135f).coerceAtLeast(left + 90f)
+            canvas.drawLine(ax, startY, ax, targetY, arrowPaint)
+            val dirSign = if (isBullDir) 1f else -1f
+            canvas.drawLine(ax, targetY, ax - 14f, targetY + dirSign * 16f, arrowPaint)
+            canvas.drawLine(ax, targetY, ax + 14f, targetY + dirSign * 16f, arrowPaint)
         }
 
         for (pt in troughsPts) {
