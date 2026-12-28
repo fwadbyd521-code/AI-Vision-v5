@@ -127,13 +127,13 @@ class ChartOverlayView(context: Context) : View(context) {
 
         val pct = (confidenceNorm * 100f).toInt()
         val hudY = (top + 32f).coerceAtMost(bottom - 12f)
-        drawTag(canvas, "BINANCE HUD • $signalLabel $pct%", right - 8f, hudY)
+        drawTag(canvas, "BINANCE HUD • $signalLabel $pct%", (right - 74f).coerceAtLeast(left + 120f), hudY)
 
         val res = resistanceY
         if (res != null) {
             val y = top + res.coerceIn(0f, 1f) * roiH
             canvas.drawLine(left, y, right, y, slPaint)
-            drawTag(canvas, "SL", right - 8f, (y - 10f).coerceAtLeast(top + 66f))
+            drawTag(canvas, "SL", (right - 74f).coerceAtLeast(left + 120f), (y - 10f).coerceAtLeast(top + 68f))
         }
 
         val sup = supportY
@@ -141,13 +141,13 @@ class ChartOverlayView(context: Context) : View(context) {
             val midNorm = ((sup + res) * 0.5f).coerceIn(0f, 1f)
             val y = top + midNorm * roiH
             canvas.drawLine(left, y, right, y, entryPaint)
-            drawTag(canvas, "ENTRY", right - 8f, (y - 10f).coerceAtLeast(top + 66f))
+            drawTag(canvas, "ENTRY", (right - 74f).coerceAtLeast(left + 120f), (y - 10f).coerceAtLeast(top + 68f))
         }
 
         if (sup != null) {
             val y = top + sup.coerceIn(0f, 1f) * roiH
             canvas.drawLine(left, y, right, y, tpPaint)
-            drawTag(canvas, "TP", right - 8f, (y + 34f).coerceAtMost(bottom - 10f))
+            drawTag(canvas, "TP", (right - 74f).coerceAtLeast(left + 120f), (y - 10f).coerceAtMost(bottom - 18f))
         }
 
         for (pt in peaksPts) {
