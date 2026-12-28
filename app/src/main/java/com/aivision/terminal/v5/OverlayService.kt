@@ -213,10 +213,30 @@ class OverlayService : Service() {
         pbScr?.progress = s.score
         tvDet?.text = "شموع: ${a.candleCount} (${a.bullishCandles}/${a.bearishCandles})\nشراء/بيع: ${a.buyPct}% / ${100 - a.buyPct}%\nميل: ${a.slopePct}% · موقع: ${a.positionPct}%\nنمط: ${a.pattern}"
         tvWrn?.text = s.reason ?: ""
-tvEts?.text = when (s.kind) {
-            SignalEngine.Kind.BUY, SignalEngine.Kind.STRONG_BUY -> "دخول: شراء | هدف: +1m | إيقاف: 100%"
-            SignalEngine.Kind.SELL, SignalEngine.Kind.STRONG_SELL -> "دخول: بيع | هدف: +1m | إيقاف: 0%"
-            else -> "دخول: - | هدف: - | إيقاف: -"
+tvEts?.text = run {
+            val supPct = a.supportNormY?.let { (it * 100f).toInt() }
+            val resPct = a.resistanceNormY?.let { (it * 100f).toInt() }
+            val entryStr = "الآن"
+            val tpStr = when (s.kind) {
+                SignalEngine.Kind.BUY, SignalEngine.Kind.STRONG_BUY ->
+                    resPct?.let { "R:$it%" } ?: "+1m"
+                SignalEngine.Kind.SELL, SignalEngine.Kind.STRONG_SELL ->
+                    supPct?.let { "S:$it%" } ?: "+1m"
+                else -> "-"
+            }
+            val slStr = when (s.kind) {
+                SignalEngine.Kind.BUY, SignalEngine.Kind.STRONG_BUY ->
+                    supPct?.let { "S:$it%" } ?: "-"
+                SignalEngine.Kind.SELL, SignalEngine.Kind.STRONG_SELL ->
+                    resPct?.let { "R:$it%" } ?: "-"
+                else -> "-"
+            }
+            if (s.kind == SignalEngine.Kind.BUY || s.kind == SignalEngine.Kind.STRONG_BUY ||
+                s.kind == SignalEngine.Kind.SELL || s.kind == SignalEngine.Kind.STRONG_SELL) {
+                "دخول: $entryStr | هدف: $tpStr | إيقاف: $slStr"
+            } else {
+                "دخول: - | هدف: - | إيقاف: -"
+            }
         }
         val isLand = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val roiNow = TradingPlatforms.byId(prefs.selectedPlatformId).roi(isLand, prefs)
